@@ -8,6 +8,13 @@
     <meta name="description" content="View and manage our extensive book collection">
     <title>Book Catalog - Digital Library Hub</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <script>
+        function confirmDelete(title, url) {
+            if (confirm("Are you sure you want to delete '" + title + "'? This action cannot be undone.")) {
+                window.location.href = url;
+            }
+        }
+    </script>
 </head>
 <body>
 
@@ -79,10 +86,16 @@
                                         <td>$${book.price}</td>
                                         <td>${book.author.name}</td>
                                         <td>
-                                            <a href="${pageContext.request.contextPath}/books/edit/${book.id}"
-                                               class="btn btn-warning btn-sm" id="edit-book-${book.id}">
-                                                &#9998; Edit
-                                            </a>
+                                            <div style="display: flex; gap: 8px;">
+                                                <a href="${pageContext.request.contextPath}/books/edit/${book.id}"
+                                                   class="btn btn-warning btn-sm" id="edit-book-${book.id}">
+                                                    &#9998; Edit
+                                                </a>
+                                                <button onclick="confirmDelete('${book.title}', '${pageContext.request.contextPath}/books/delete/${book.id}')"
+                                                        class="btn btn-danger btn-sm" id="delete-book-${book.id}">
+                                                    &#128465; Delete
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 </c:forEach>

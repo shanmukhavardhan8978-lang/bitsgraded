@@ -11,6 +11,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -46,8 +47,9 @@ public class BookRepositoryTest {
     @Test
     @DisplayName("Test: Save a new book")
     void testSaveBook() {
+        Author author = Objects.requireNonNull(testAuthor, "Test author must be set");
         Book newBook = new Book("New Book", "978-0987654321", "Mystery",
-                2024, 14.99, testAuthor);
+                2024, 14.99, author);
         Book savedBook = bookRepository.save(newBook);
 
         assertNotNull(savedBook.getId());
@@ -58,7 +60,8 @@ public class BookRepositoryTest {
     @Test
     @DisplayName("Test: Find book by ID")
     void testFindById() {
-        Optional<Book> found = bookRepository.findById(testBook.getId());
+        Long id = Objects.requireNonNull(testBook.getId(), "Test book ID must be set");
+        Optional<Book> found = bookRepository.findById(id);
 
         assertTrue(found.isPresent());
         assertEquals("Test Book", found.get().getTitle());
@@ -67,8 +70,9 @@ public class BookRepositoryTest {
     @Test
     @DisplayName("Test: Find all books")
     void testFindAll() {
+        Author author = Objects.requireNonNull(testAuthor, "Test author must be set");
         Book anotherBook = new Book("Another Book", "978-1111111111", "Drama",
-                2022, 12.50, testAuthor);
+                2022, 12.50, author);
         entityManager.persist(anotherBook);
         entityManager.flush();
 
@@ -97,10 +101,11 @@ public class BookRepositoryTest {
     @Test
     @DisplayName("Test: Find books by author ID")
     void testFindByAuthorId() {
-        List<Book> books = bookRepository.findByAuthorId(testAuthor.getId());
+        Long authorId = Objects.requireNonNull(testAuthor.getId(), "Test author ID must be set");
+        List<Book> books = bookRepository.findByAuthorId(authorId);
 
         assertFalse(books.isEmpty());
-        assertEquals(testAuthor.getId(), books.get(0).getAuthor().getId());
+        assertEquals(authorId, books.get(0).getAuthor().getId());
     }
 
     @Test
@@ -130,7 +135,7 @@ public class BookRepositoryTest {
     void testUpdateBook() {
         testBook.setTitle("Updated Test Book");
         testBook.setPrice(24.99);
-        Book updated = bookRepository.save(testBook);
+        Book updated = bookRepository.save(Objects.requireNonNull(testBook));
 
         assertEquals("Updated Test Book", updated.getTitle());
         assertEquals(24.99, updated.getPrice());

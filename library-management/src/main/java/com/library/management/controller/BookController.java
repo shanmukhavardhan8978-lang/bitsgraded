@@ -150,4 +150,15 @@ public class BookController {
         }
         return "redirect:/books";
     }
+
+    /**
+     * Handle request to delete a book.
+     * DELETE operation - removes entity and redirects with success message.
+     */
+    @GetMapping("/delete/{id}")
+    public String deleteBook(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        bookService.deleteBook(id);
+        redirectAttributes.addFlashAttribute("successMessage", "The book has been removed from the catalog.");
+        return "redirect:/books";
+    }
 }

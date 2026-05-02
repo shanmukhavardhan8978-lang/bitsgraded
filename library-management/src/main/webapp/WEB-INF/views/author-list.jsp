@@ -8,6 +8,13 @@
     <meta name="description" content="Browse and update the registry of library authors">
     <title>Author Registry - Digital Library Hub</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <script>
+        function confirmDelete(name, url) {
+            if (confirm("Are you sure you want to delete '" + name + "'? This will also delete all books associated with this author. This action cannot be undone.")) {
+                window.location.href = url;
+            }
+        }
+    </script>
 </head>
 <body>
 
@@ -75,10 +82,16 @@
                                         <td><span class="badge badge-secondary">${author.nationality}</span></td>
                                         <td>${author.biography}</td>
                                         <td>
-                                            <a href="${pageContext.request.contextPath}/authors/edit/${author.id}"
-                                               class="btn btn-warning btn-sm" id="edit-author-${author.id}">
-                                                &#9998; Edit
-                                            </a>
+                                            <div style="display: flex; gap: 8px;">
+                                                <a href="${pageContext.request.contextPath}/authors/edit/${author.id}"
+                                                   class="btn btn-warning btn-sm" id="edit-author-${author.id}">
+                                                    &#9998; Edit
+                                                </a>
+                                                <button onclick="confirmDelete('${author.name}', '${pageContext.request.contextPath}/authors/delete/${author.id}')"
+                                                        class="btn btn-danger btn-sm" id="delete-author-${author.id}">
+                                                    &#128465; Delete
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 </c:forEach>

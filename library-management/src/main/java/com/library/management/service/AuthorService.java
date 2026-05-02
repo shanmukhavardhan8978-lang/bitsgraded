@@ -7,6 +7,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -34,6 +35,7 @@ public class AuthorService {
      * Find an author by their ID.
      */
     public Author getAuthorById(Long id) {
+        Objects.requireNonNull(id, "Author ID must not be null");
         Optional<Author> author = authorRepository.findById(id);
         return author.orElse(null);
     }
@@ -43,6 +45,7 @@ public class AuthorService {
      * Throws DataIntegrityViolationException if email already exists.
      */
     public Author saveAuthor(Author author) throws DataIntegrityViolationException {
+        Objects.requireNonNull(author, "Author entity must not be null");
         return authorRepository.save(author);
     }
 
@@ -50,6 +53,9 @@ public class AuthorService {
      * Update an existing author's details.
      */
     public Author updateAuthor(Long id, Author authorDetails) throws DataIntegrityViolationException {
+        Objects.requireNonNull(id, "Author ID must not be null");
+        Objects.requireNonNull(authorDetails, "Author details must not be null");
+        
         Author existingAuthor = getAuthorById(id);
         if (existingAuthor != null) {
             existingAuthor.setName(authorDetails.getName());
@@ -73,5 +79,13 @@ public class AuthorService {
      */
     public List<Author> getAuthorsByNationality(String nationality) {
         return authorRepository.findByNationality(nationality);
+    }
+
+    /**
+     * Delete an author from the database by its ID.
+     */
+    public void deleteAuthor(Long id) {
+        Objects.requireNonNull(id, "Author ID must not be null");
+        authorRepository.deleteById(id);
     }
 }

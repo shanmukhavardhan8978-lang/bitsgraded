@@ -9,6 +9,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -51,7 +52,8 @@ public class AuthorRepositoryTest {
     @Test
     @DisplayName("Test: Find author by ID")
     void testFindById() {
-        Optional<Author> found = authorRepository.findById(testAuthor.getId());
+        Long id = Objects.requireNonNull(testAuthor.getId(), "Test author ID must be set");
+        Optional<Author> found = authorRepository.findById(id);
 
         assertTrue(found.isPresent());
         assertEquals("John Doe", found.get().getName());
@@ -101,7 +103,7 @@ public class AuthorRepositoryTest {
     void testUpdateAuthor() {
         testAuthor.setName("John Updated");
         testAuthor.setBiography("Updated biography");
-        Author updated = authorRepository.save(testAuthor);
+        Author updated = authorRepository.save(Objects.requireNonNull(testAuthor));
 
         assertEquals("John Updated", updated.getName());
         assertEquals("Updated biography", updated.getBiography());

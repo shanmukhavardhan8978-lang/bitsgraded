@@ -8,6 +8,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -35,6 +36,7 @@ public class BookService {
      * Find a book by its ID.
      */
     public Book getBookById(Long id) {
+        Objects.requireNonNull(id, "Book ID must not be null");
         Optional<Book> book = bookRepository.findById(id);
         return book.orElse(null);
     }
@@ -44,6 +46,7 @@ public class BookService {
      * Throws DataIntegrityViolationException if ISBN already exists.
      */
     public Book saveBook(Book book) throws DataIntegrityViolationException {
+        Objects.requireNonNull(book, "Book entity must not be null");
         return bookRepository.save(book);
     }
 
@@ -51,6 +54,9 @@ public class BookService {
      * Update an existing book's details.
      */
     public Book updateBook(Long id, Book bookDetails) throws DataIntegrityViolationException {
+        Objects.requireNonNull(id, "Book ID must not be null");
+        Objects.requireNonNull(bookDetails, "Book details must not be null");
+
         Book existingBook = getBookById(id);
         if (existingBook != null) {
             existingBook.setTitle(bookDetails.getTitle());
@@ -89,6 +95,15 @@ public class BookService {
      * Find books by author ID.
      */
     public List<Book> getBooksByAuthorId(Long authorId) {
+        Objects.requireNonNull(authorId, "Author ID must not be null");
         return bookRepository.findByAuthorId(authorId);
+    }
+
+    /**
+     * Delete a book from the database by its ID.
+     */
+    public void deleteBook(Long id) {
+        Objects.requireNonNull(id, "Book ID must not be null");
+        bookRepository.deleteById(id);
     }
 }

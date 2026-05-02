@@ -49,7 +49,8 @@ public class AuthorController {
     }
 
     /**
-     * Web controller for managing book records.
+     * Handle form submission to save a new author.
+     * CREATE operation - saves entity and handles integrity violations.
      */
     @PostMapping("/save")
     public String saveAuthor(@Valid @ModelAttribute("author") Author author,
@@ -109,6 +110,17 @@ public class AuthorController {
                     "The email provided is already registered. Please use another one.");
             return "author-form";
         }
+        return "redirect:/authors";
+    }
+
+    /**
+     * Handle request to delete an author.
+     * DELETE operation - removes entity and redirects with success message.
+     */
+    @GetMapping("/delete/{id}")
+    public String deleteAuthor(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        authorService.deleteAuthor(id);
+        redirectAttributes.addFlashAttribute("successMessage", "The author and their associated books have been removed.");
         return "redirect:/authors";
     }
 }

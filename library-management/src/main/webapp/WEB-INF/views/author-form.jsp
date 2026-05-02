@@ -72,6 +72,7 @@
                 </c:choose>
 
                 <form:form method="POST" action="${formAction}" modelAttribute="author" id="author-form">
+                    <form:hidden path="id" />
                     <div class="form-row">
                         <div class="form-group">
                             <label for="name">Author Name *</label>

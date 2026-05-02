@@ -2,7 +2,6 @@ package com.library.management.service;
 
 import com.library.management.model.Author;
 import com.library.management.repository.AuthorRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,7 +14,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
@@ -31,22 +29,15 @@ public class AuthorServiceTest {
     @InjectMocks
     private AuthorService authorService;
 
-    private Author testAuthor;
-
-    @BeforeEach
-    void setUp() {
-        testAuthor = new Author("John Doe", "john.doe@test.com",
-                "A prolific test author", "American");
-        testAuthor.setId(1L);
-    }
-
     @Test
     @DisplayName("Test: Get all authors")
     void testGetAllAuthors() {
-        Author author2 = new Author("Jane Smith", "jane@test.com", "Bio", "British");
+        Author author1 = new Author("John Doe", "john.doe@test.com", "Bio 1", "American");
+        author1.setId(1L);
+        Author author2 = new Author("Jane Smith", "jane@test.com", "Bio 2", "British");
         author2.setId(2L);
 
-        when(authorRepository.findAll()).thenReturn(Arrays.asList(testAuthor, author2));
+        when(authorRepository.findAll()).thenReturn(Arrays.asList(author1, author2));
 
         List<Author> result = authorService.getAllAuthors();
 
@@ -57,7 +48,10 @@ public class AuthorServiceTest {
     @Test
     @DisplayName("Test: Get author by ID - found")
     void testGetAuthorById_Found() {
-        when(authorRepository.findById(1L)).thenReturn(Optional.of(testAuthor));
+        Author validAuthor = new Author("John Doe", "john.doe@test.com", "Bio", "American");
+        validAuthor.setId(1L);
+        
+        when(authorRepository.findById(1L)).thenReturn(Optional.of(validAuthor));
 
         Author result = authorService.getAuthorById(1L);
 
@@ -80,50 +74,60 @@ public class AuthorServiceTest {
     @Test
     @DisplayName("Test: Save a new author")
     void testSaveAuthor() {
-        when(authorRepository.save(any(Author.class))).thenReturn(testAuthor);
+        Author validAuthor = new Author("John Doe", "john.doe@test.com", "Bio", "American");
+        validAuthor.setId(1L);
+        
+        when(authorRepository.save(validAuthor)).thenReturn(validAuthor);
 
-        Author result = authorService.saveAuthor(testAuthor);
+        Author result = authorService.saveAuthor(validAuthor);
 
         assertNotNull(result);
         assertEquals("John Doe", result.getName());
-        verify(authorRepository, times(1)).save(testAuthor);
+        verify(authorRepository).save(validAuthor);
     }
 
     @Test
     @DisplayName("Test: Update an existing author")
     void testUpdateAuthor_Success() {
-        Author updatedDetails = new Author("John Updated", "john.updated@test.com",
-                "Updated bio", "Canadian");
+        Author existingAuthor = new Author("John Doe", "john.doe@test.com", "Bio", "American");
+        existingAuthor.setId(1L);
+        
+        Author updatedDetails = new Author("John Updated", "john.updated@test.com", "Updated bio", "Canadian");
 
-        when(authorRepository.findById(1L)).thenReturn(Optional.of(testAuthor));
-        when(authorRepository.save(any(Author.class))).thenReturn(testAuthor);
+        when(authorRepository.findById(1L)).thenReturn(Optional.of(existingAuthor));
+        when(authorRepository.save(existingAuthor)).thenReturn(existingAuthor);
 
         Author result = authorService.updateAuthor(1L, updatedDetails);
 
         assertNotNull(result);
-        assertEquals("John Updated", testAuthor.getName());
-        assertEquals("john.updated@test.com", testAuthor.getEmail());
+        assertEquals("John Updated", existingAuthor.getName());
+        assertEquals("john.updated@test.com", existingAuthor.getEmail());
         verify(authorRepository, times(1)).findById(1L);
-        verify(authorRepository, times(1)).save(testAuthor);
+        verify(authorRepository).save(existingAuthor);
     }
 
     @Test
     @DisplayName("Test: Update author - not found")
     void testUpdateAuthor_NotFound() {
+        Author validAuthor = new Author("John Doe", "john.doe@test.com", "Bio", "American");
+        validAuthor.setId(1L);
+        
         when(authorRepository.findById(999L)).thenReturn(Optional.empty());
 
-        Author result = authorService.updateAuthor(999L, testAuthor);
+        Author result = authorService.updateAuthor(999L, validAuthor);
 
         assertNull(result);
         verify(authorRepository, times(1)).findById(999L);
-        verify(authorRepository, never()).save(any());
+        verify(authorRepository, never()).save(validAuthor);
     }
 
     @Test
     @DisplayName("Test: Search authors by name")
     void testSearchAuthorsByName() {
-        when(authorRepository.findByNameContainingIgnoreCase("john"))
-                .thenReturn(List.of(testAuthor));
+        Author validAuthor = new Author("John Doe", "john.doe@test.com", "Bio", "American");
+        validAuthor.setId(1L);
+        
+        when(authorRepository.findByNameContainingIgnoreCase("john")).thenReturn(List.of(validAuthor));
 
         List<Author> results = authorService.searchAuthorsByName("john");
 
@@ -135,8 +139,10 @@ public class AuthorServiceTest {
     @Test
     @DisplayName("Test: Get authors by nationality")
     void testGetAuthorsByNationality() {
-        when(authorRepository.findByNationality("American"))
-                .thenReturn(List.of(testAuthor));
+        Author validAuthor = new Author("John Doe", "john.doe@test.com", "Bio", "American");
+        validAuthor.setId(1L);
+        
+        when(authorRepository.findByNationality("American")).thenReturn(List.of(validAuthor));
 
         List<Author> results = authorService.getAuthorsByNationality("American");
 
